@@ -401,8 +401,8 @@ PRODUCT_PACKAGES += \
     com.qualcomm.qti.bluetooth_audio@1.0_system_ext \
     MotoBtAptxMode
 
-# Dolby Atmos & Vision
-TARGET_INCLUDES_DolbyVision := true
+# Dolby Atmos
+TARGET_INCLUDES_DolbyVision := false
 TARGET_INCLUDES_OEM_App := true
 $(call inherit-product-if-exists, hardware/dolby/dolby.mk)
 
