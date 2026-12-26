@@ -404,7 +404,7 @@ PRODUCT_PACKAGES += \
 # Dolby Atmos & Vision
 TARGET_INCLUDES_DolbyVision := true
 TARGET_INCLUDES_OEM_App := true
-$(call inherit-product, hardware/dolby/dolby.mk)
+$(call inherit-product-if-exists, hardware/dolby/dolby.mk)
 
 
 PRODUCT_COPY_FILES += \
