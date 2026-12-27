@@ -16,6 +16,9 @@ allow priv_app same_process_hal_file:dir r_dir_perms;
 allow priv_app ion_device:chr_file rw_file_perms;
 allow priv_app dmabuf_system_heap_device:chr_file rw_file_perms;
 allow priv_app dmabuf_system_secure_heap_device:chr_file rw_file_perms;
+allow priv_app adsprpcd_file:dir r_dir_perms;
+allow priv_app adsprpcd_file:file r_file_perms;
+allow priv_app hal_camera_hwservice:hwservice_manager find;
 
 # Camera HAL extensions
 allow hal_camera_default vendor_camera_data_file:dir create_dir_perms;
