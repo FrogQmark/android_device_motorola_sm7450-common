@@ -431,3 +431,10 @@ on property:vendor.hw.touch.status="dead"
 
 on property:vendor.hw.touch.status="ready"
     start vendor.touch-ready-sh
+
+# Override system/product debug.sf.latch_unsignaled=1 which triggers Android 17 optimize_fence abort
+on post-fs-data
+    setprop debug.sf.latch_unsignaled 0
+
+on property:debug.sf.latch_unsignaled=1
+    setprop debug.sf.latch_unsignaled 0
