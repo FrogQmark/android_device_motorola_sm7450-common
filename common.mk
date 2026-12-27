@@ -314,6 +314,10 @@ PRODUCT_PACKAGES += \
     sensors.moto_ext \
     android.hardware.sensors@2.1-service.multihal
 
+# Shims
+PRODUCT_PACKAGES += \
+    libgui_shim_tank
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \

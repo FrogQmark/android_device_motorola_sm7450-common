@@ -1,0 +1,18 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libgui_shim_tank",
+    srcs: ["BufferItemConsumer.cpp"],
+    shared_libs: [
+        "libgui_vendor",
+        "libui",
+        "libutils",
+    ],
+    header_libs: [
+        "libgui_headers",
+    ],
+    vendor: true,
+}
