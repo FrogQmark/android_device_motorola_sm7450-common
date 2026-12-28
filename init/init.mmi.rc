@@ -361,6 +361,19 @@ on property:sys.boot_completed=1 && property:ro.vendor.zram.swapon=true
     write /proc/sys/vm/swappiness 60
     setprop sys.sysctl.swappiness 60
 
+# Re-apply after init.kernel.post_boot.sh / init.qcom.post_boot.sh overwrite them
+on property:vendor.post_boot.parsed=1
+    write /sys/block/sda/queue/scheduler none
+    write /sys/block/sde/queue/scheduler none
+    write /sys/block/sda/queue/read_ahead_kb 128
+    write /sys/block/sdb/queue/read_ahead_kb 128
+    write /sys/block/sdc/queue/read_ahead_kb 128
+    write /sys/block/sdd/queue/read_ahead_kb 128
+    write /sys/block/sde/queue/read_ahead_kb 128
+    write /sys/block/sdf/queue/read_ahead_kb 128
+    write /proc/sys/vm/swappiness 60
+    setprop sys.sysctl.swappiness 60
+
 service vendor.mmi-boot-sh /vendor/bin/init.mmi.boot.sh
     class core
     user root

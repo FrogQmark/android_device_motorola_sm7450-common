@@ -20,18 +20,18 @@ on property:sys.boot_completed=1
 
     # Storage I/O Optimization (UFS) - Reduce CPU interrupt overhead & optimize read buffers
     write /sys/block/sda/queue/iostats 0
-    write /sys/block/sda/queue/read_ahead_kb 512
+    write /sys/block/sda/queue/read_ahead_kb 128
     write /sys/block/sda/queue/nr_requests 128
     write /sys/block/sdb/queue/iostats 0
-    write /sys/block/sdb/queue/read_ahead_kb 512
+    write /sys/block/sdb/queue/read_ahead_kb 128
     write /sys/block/sdc/queue/iostats 0
-    write /sys/block/sdc/queue/read_ahead_kb 512
+    write /sys/block/sdc/queue/read_ahead_kb 128
     write /sys/block/sdd/queue/iostats 0
-    write /sys/block/sdd/queue/read_ahead_kb 512
+    write /sys/block/sdd/queue/read_ahead_kb 128
     write /sys/block/sde/queue/iostats 0
-    write /sys/block/sde/queue/read_ahead_kb 512
+    write /sys/block/sde/queue/read_ahead_kb 128
     write /sys/block/sdf/queue/iostats 0
-    write /sys/block/sdf/queue/read_ahead_kb 512
+    write /sys/block/sdf/queue/read_ahead_kb 128
 
     # Virtual Memory Management - Cooler thermals, less kcompactd CPU wakeups
     write /proc/sys/vm/vfs_cache_pressure 70
