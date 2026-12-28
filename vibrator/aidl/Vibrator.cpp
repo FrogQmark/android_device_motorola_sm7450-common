@@ -124,7 +124,9 @@ public:
 
     ndk::ScopedAStatus perform(Effect effect, EffectStrength es, const std::shared_ptr<IVibratorCallback>& callback, int32_t* _aidl_return) {
 
+#ifdef USE_LIBPALCLIENT
         int effect_id = static_cast<int> (effect);
+#endif
         ndk::ScopedAStatus status;
 
         VibratorSelectionLock.lock();
