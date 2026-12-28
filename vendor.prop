@@ -177,7 +177,7 @@ vendor.display.enable_hdr10_gpu_target=1
 vendor.display.enable_optimize_refresh=0
 vendor.display.enable_rc_support=1
 vendor.display.enable_rounded_corner=0
-vendor.display.hwc_disable_hdr=1
+vendor.display.hwc_disable_hdr=0
 vendor.display.idle_time=0
 vendor.display.use_smooth_motion=1
 vendor.display.vds_allow_hwc=1
@@ -200,15 +200,16 @@ persist.sys.fuse.passthrough.enable=true
 debug.egl.hw=1
 debug.sf.auto_latch_unsignaled=0
 debug.sf.disable_client_composition_cache=0
-debug.sf.early.app.duration=13666666
-debug.sf.early.sf.duration=15666666
-debug.sf.earlyGl.app.duration=13666666
-debug.sf.earlyGl.sf.duration=15666666
+debug.sf.early.app.duration=6500000
+debug.sf.early.sf.duration=6500000
+debug.sf.earlyGl.app.duration=6500000
+debug.sf.earlyGl.sf.duration=6500000
 debug.sf.enable_gl_backpressure=0
+debug.sf.disable_backpressure=0
 debug.sf.hw=1
 debug.sf.latch_unsignaled=0
-debug.sf.late.app.duration=13666666
-debug.sf.late.sf.duration=15666666
+debug.sf.late.app.duration=5500000
+debug.sf.late.sf.duration=5500000
 debug.sf.predict_hwc_composition_strategy=1
 debug.sf.scroll_boost_refreshrate=120
 debug.sf.touch_boost_refreshrate=120
@@ -339,9 +340,9 @@ wifi.aware.interface=wifi-aware0
 
 # LMKD Multi-Tasking
 ro.lmk.kill_heaviest_task=true
-ro.lmk.thrashing_limit=30
+ro.lmk.thrashing_limit=50
 ro.lmk.kill_timeout_ms=100
 
-# ZRAM (Disabled for pure physical RAM execution)
-ro.vendor.zram.swapon=false
+# ZRAM
+ro.vendor.zram.swapon=true
 
