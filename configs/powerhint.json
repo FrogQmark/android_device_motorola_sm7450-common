@@ -4,15 +4,15 @@
       "Name": "CPULittleClusterMaxFreq",
       "Path": "/sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq",
       "Values": [
-        "1958400",
         "1804800",
         "1651200",
-        "1497600",
-        "1324800",
-        "1113600",
-        "940800",
+        "1555200",
+        "1363200",
+        "1228800",
+        "1094400",
+        "902400",
         "806400",
-        "691200"
+        "614400"
       ],
       "DefaultIndex": 0,
       "ResetOnInit": true
@@ -21,15 +21,15 @@
       "Name": "CPULittleClusterMinFreq",
       "Path": "/sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq",
       "Values": [
-        "1958400",
         "1804800",
         "1651200",
-        "1497600",
-        "1324800",
-        "1113600",
-        "940800",
+        "1555200",
+        "1363200",
+        "1228800",
+        "1094400",
+        "902400",
         "806400",
-        "691200"
+        "614400"
       ],
       "ResetOnInit": true
     },
@@ -55,18 +55,16 @@
       "Name": "CPUBigClusterMaxFreq",
       "Path": "/sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq",
       "Values": [
-        "2400000",
-        "2304000",
+        "2361600",
         "2208000",
-        "2112000",
         "2054400",
-        "1900800",
+        "1804800",
         "1651200",
-        "1497600",
-        "1344000",
-        "1190400",
-        "960000",
-        "691200"
+        "1555200",
+        "1382400",
+        "1132800",
+        "940800",
+        "652800"
       ],
       "DefaultIndex": 0,
       "ResetOnInit": true
@@ -75,18 +73,16 @@
       "Name": "CPUBigClusterMinFreq",
       "Path": "/sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq",
       "Values": [
-        "2400000",
-        "2304000",
+        "2361600",
         "2208000",
-        "2112000",
         "2054400",
-        "1900800",
+        "1804800",
         "1651200",
-        "1497600",
-        "1344000",
-        "1190400",
-        "960000",
-        "691200"
+        "1555200",
+        "1382400",
+        "1132800",
+        "940800",
+        "652800"
       ],
       "ResetOnInit": true
     },
@@ -109,11 +105,48 @@
       "ResetOnInit": true
     },
     {
+      "Name": "CPUPrimeClusterMaxFreq",
+      "Path": "/sys/devices/system/cpu/cpu7/cpufreq/scaling_max_freq",
+      "Values": [
+        "2515200",
+        "2400000",
+        "2169600",
+        "1977600",
+        "1766400",
+        "1612800",
+        "1401600",
+        "1286400",
+        "1094400",
+        "940800",
+        "768000"
+      ],
+      "DefaultIndex": 0,
+      "ResetOnInit": true
+    },
+    {
+      "Name": "CPUPrimeClusterMinFreq",
+      "Path": "/sys/devices/system/cpu/cpu7/cpufreq/scaling_min_freq",
+      "Values": [
+        "2515200",
+        "2400000",
+        "2169600",
+        "1977600",
+        "1766400",
+        "1612800",
+        "1401600",
+        "1286400",
+        "1094400",
+        "940800",
+        "768000"
+      ],
+      "ResetOnInit": true
+    },
+    {
       "Name": "UclampTAMin",
       "Path": "/dev/cpuctl/top-app/cpu.uclamp.min",
       "Values": [
-        "0",
-        "30",
+        "15",
+        "35",
         "50"
       ],
       "DefaultIndex": 0,
@@ -126,13 +159,14 @@
         "1",
         "0"
       ],
+      "DefaultIndex": 0,
       "ResetOnInit": true
     },
     {
       "Name": "UclampFGMin",
       "Path": "/dev/cpuctl/foreground/cpu.uclamp.min",
       "Values": [
-        "0",
+        "5",
         "50"
       ],
       "DefaultIndex": 0,
@@ -189,15 +223,9 @@
       "Name": "GPUMaxFreq",
       "Path": "/sys/class/kgsl/kgsl-3d0/devfreq/max_freq",
       "Values": [
-        "940000000",
-        "875000000",
-        "816000000",
-        "734000000",
-        "650000000",
-        "600000000",
-        "500000000",
-        "345000000",
-        "295000000"
+        "443000000",
+        "285000000",
+        "230000000"
       ],
       "DefaultIndex": 0,
       "ResetOnInit": true
@@ -206,15 +234,9 @@
       "Name": "GPUMinFreq",
       "Path": "/sys/class/kgsl/kgsl-3d0/devfreq/min_freq",
       "Values": [
-        "940000000",
-        "875000000",
-        "816000000",
-        "734000000",
-        "650000000",
-        "600000000",
-        "500000000",
-        "345000000",
-        "295000000"
+        "443000000",
+        "285000000",
+        "230000000"
       ],
       "ResetOnInit": true
     },
@@ -290,16 +312,16 @@
       "Name": "L3MinFreq",
       "Path": "/sys/devices/system/cpu/bus_dcvs/L3/boost_freq",
       "Values": [
-        "1440000",
-        "1420800",
-        "1382400",
-        "1248000",
-        "1190400",
+        "1670400",
+        "1612800",
+        "1344000",
+        "1209600",
         "1056000",
-        "940800",
-        "806400",
+        "979200",
+        "844800",
+        "748800",
         "652800",
-        "556800",
+        "537600",
         "307200"
       ],
       "ResetOnInit": true
@@ -334,25 +356,31 @@
       "PowerHint": "SUSTAINED_PERFORMANCE",
       "Node": "CPUBigClusterMaxFreq",
       "Duration": 0,
-      "Value": "1497600"
+      "Value": "1555200"
     },
     {
       "PowerHint": "SUSTAINED_PERFORMANCE",
       "Node": "CPULittleClusterMaxFreq",
       "Duration": 0,
-      "Value": "1497600"
+      "Value": "1555200"
+    },
+    {
+      "PowerHint": "SUSTAINED_PERFORMANCE",
+      "Node": "CPUPrimeClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1766400"
     },
     {
       "PowerHint": "SUSTAINED_PERFORMANCE",
       "Node": "GPUMaxFreq",
       "Duration": 0,
-      "Value": "940000000"
+      "Value": "443000000"
     },
     {
       "PowerHint": "INTERACTION",
       "Node": "UclampTAMin",
       "Duration": 0,
-      "Value": "30"
+      "Value": "35"
     },
     {
       "PowerHint": "INTERACTION",
@@ -418,7 +446,7 @@
       "PowerHint": "INTERACTION",
       "Node": "L3MinFreq",
       "Duration": 0,
-      "Value": "940800"
+      "Value": "979200"
     },
     {
       "PowerHint": "INTERACTIVE",
@@ -460,13 +488,19 @@
       "PowerHint": "LAUNCH",
       "Node": "CPUBigClusterMinFreq",
       "Duration": 3000,
-      "Value": "2400000"
+      "Value": "2361600"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPULittleClusterMinFreq",
       "Duration": 3000,
-      "Value": "1958400"
+      "Value": "1804800"
+    },
+    {
+      "PowerHint": "LAUNCH",
+      "Node": "CPUPrimeClusterMinFreq",
+      "Duration": 3000,
+      "Value": "2515200"
     },
     {
       "PowerHint": "LAUNCH",
@@ -508,7 +542,7 @@
       "PowerHint": "LAUNCH",
       "Node": "L3MinFreq",
       "Duration": 3000,
-      "Value": "1440000"
+      "Value": "1612800"
     },
     {
       "PowerHint": "LAUNCH",
@@ -538,19 +572,25 @@
       "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "GPUMinFreq",
       "Duration": 0,
-      "Value": "500000000"
+      "Value": "443000000"
     },
     {
       "PowerHint": "Flipendo",
       "Node": "CPULittleClusterMaxFreq",
       "Duration": 0,
-      "Value": "1497600"
+      "Value": "1363200"
     },
     {
       "PowerHint": "Flipendo",
       "Node": "CPUBigClusterMaxFreq",
       "Duration": 0,
-      "Value": "1497600"
+      "Value": "1555200"
+    },
+    {
+      "PowerHint": "Flipendo",
+      "Node": "CPUPrimeClusterMaxFreq",
+      "Duration": 0,
+      "Value": "1612800"
     }
   ]
 }
