@@ -1,7 +1,8 @@
 typeattribute motcamera_app coredomain;
 app_domain(motcamera_app)
 net_domain(motcamera_app)
-hal_client_domain(motcamera_app, hal_camera)
+# Grant only hal_camera_client (not hal_camera) to avoid app.te video_device/camera_device neverallows
+typeattribute motcamera_app hal_camera_client;
 
 # Standard app/camera services
 allow motcamera_app app_api_service:service_manager find;
