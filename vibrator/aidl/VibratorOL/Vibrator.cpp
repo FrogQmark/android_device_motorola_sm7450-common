@@ -231,9 +231,6 @@ int InputFFDevice::play(int effectId, uint32_t timeoutMs, long *playLengthMs) {
     struct input_event play;
     int16_t data[CUSTOM_DATA_LEN] = {0, 0, 0};
     int ret;
-#ifdef USE_EFFECT_STREAM
-    const struct effect_stream *stream;
-#endif
 
     mtx.lock();
     /* For QMAA compliance, return OK even if vibrator device doesn't exist */
@@ -256,19 +253,34 @@ int InputFFDevice::play(int effectId, uint32_t timeoutMs, long *playLengthMs) {
 
         memset(&effect, 0, sizeof(effect));
         if (effectId != INVALID_VALUE) {
-            data[0] = effectId;
+            if (effectId & PRIMITIVE_ID_MASK) {
+                int primId = effectId & 0x7fff;
+                switch (primId) {
+                case 0: // NOOP
+                    if (playLengthMs != NULL)
+                        *playLengthMs = 0;
+                    mtx.unlock();
+                    return 0;
+                case 1: data[0] = 0;  break; // CLICK -> effect_0
+                case 2: data[0] = 3;  break; // THUD -> effect_3
+                case 3: data[0] = 1;  break; // SPIN -> effect_1
+                case 4: data[0] = 4;  break; // QUICK_RISE -> effect_4
+                case 5: data[0] = 5;  break; // SLOW_RISE -> effect_5
+                case 6: data[0] = 2;  break; // QUICK_FALL -> effect_2
+                case 7: data[0] = 2;  break; // LIGHT_TICK -> effect_2
+                case 8: data[0] = 21; break; // LOW_TICK -> effect_21 (TEXTURE_TICK)
+                default: data[0] = 0; break;
+                }
+            } else {
+                data[0] = effectId;
+            }
+            // Always pass custom_len=6 so qcom-hv-haptics.ko plays from the DT effect table
+            // with PM8350B hardware active reverse-phase braking (never raw unbraked PCM).
             effect.type = FF_PERIODIC;
             effect.u.periodic.waveform = FF_CUSTOM;
             effect.u.periodic.magnitude = mCurrMagnitude;
             effect.u.periodic.custom_data = data;
             effect.u.periodic.custom_len = sizeof(int16_t) * CUSTOM_DATA_LEN;
-#ifdef USE_EFFECT_STREAM
-            stream = get_effect_stream(effectId);
-            if (stream != NULL) {
-                effect.u.periodic.custom_data = (int16_t *)stream;
-                effect.u.periodic.custom_len = sizeof(*stream);
-            }
-#endif
         } else {
             effect.type = FF_CONSTANT;
             effect.u.constant.level = mCurrMagnitude;
@@ -287,10 +299,6 @@ int InputFFDevice::play(int effectId, uint32_t timeoutMs, long *playLengthMs) {
         mCurrAppId = effect.id;
         if (effectId != INVALID_VALUE && playLengthMs != NULL) {
             *playLengthMs = data[1] * 1000 + data[2];
-#ifdef USE_EFFECT_STREAM
-            if (stream != NULL && stream->play_rate_hz != 0)
-                *playLengthMs = ((stream->length * 1000) / stream->play_rate_hz) + 1;
-#endif
         }
 
         play.value = 1;
