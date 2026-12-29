@@ -11,6 +11,8 @@ allow motcamera_app same_process_hal_file:dir { r_dir_perms watch };
 allow motcamera_app same_process_hal_file:file rx_file_perms;
 
 hal_client_domain(motcamera_app, vendor_hal_dspmanager)
+allow motcamera_app hal_camera_hwservice:hwservice_manager find;
+allow motcamera_app vendor_hal_camera_postproc_hwservice:hwservice_manager find;
 allow motcamera_app hal_cameradesktop_hwservice:hwservice_manager find;
 
 allow motcamera_app hal_camera_default:binder { call transfer };

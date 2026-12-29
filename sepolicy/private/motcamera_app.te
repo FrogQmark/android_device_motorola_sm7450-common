@@ -1,6 +1,7 @@
 typeattribute motcamera_app coredomain;
 app_domain(motcamera_app)
 net_domain(motcamera_app)
+hal_client_domain(motcamera_app, hal_camera)
 
 # Standard app/camera services
 allow motcamera_app app_api_service:service_manager find;
@@ -13,6 +14,7 @@ allow motcamera_app media_session_service:service_manager find;
 allow motcamera_app activity_service:service_manager find;
 allow motcamera_app surfaceflinger_service:service_manager find;
 allow motcamera_app gpu_service:service_manager find;
+allow motcamera_app radio_service:service_manager find;
 
 # Properties & cgroup
 get_prop(motcamera_app, audio_config_prop)
