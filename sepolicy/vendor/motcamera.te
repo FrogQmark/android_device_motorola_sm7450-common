@@ -7,7 +7,6 @@ allow motcamera_app vendor_xdsp_device:chr_file rw_file_perms;
 allow motcamera_app vendor_qdsp_device:chr_file rw_file_perms;
 allow motcamera_app vendor_dsp_device:chr_file rw_file_perms;
 allow motcamera_app adsprpcd_file:dir { r_dir_perms watch };
-allow motcamera_app adsprpcd_file:file r_file_perms;
 allow motcamera_app same_process_hal_file:dir { r_dir_perms watch };
 allow motcamera_app same_process_hal_file:file rx_file_perms;
 
