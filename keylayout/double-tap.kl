@@ -1,14 +1,16 @@
 #
-# Copyright (C) 2024 The LineageOS Project
+# Key layout for Motorola Edge 50 (tank) virtual double-tap input device
 #
-# SPDX-License-Identifier: Apache-2.0
+# Scancodes emitted by touchscreen_mmi (_ts_mmi_gesture_handler):
+#   706 (BTN_TRIGGER_HAPPY3): single tap
+#   707 (BTN_TRIGGER_HAPPY4): FOD/UDFPS down
+#   708 (BTN_TRIGGER_HAPPY5): FOD/UDFPS up
+#   709 (BTN_TRIGGER_HAPPY6): double tap
 #
+# Note: 'WAKE' is a key flag in Android .kl syntax, not a keycode.
+# Only map double-tap (709) and KEY_WAKEUP (143) to WAKEUP; leave 706-708
+# unmapped so single-tap and UDFPS presses do not spuriously wake the screen.
 
-key 704   WAKE
-key 705   WAKE
-key 706   WAKE
-key 707   WAKE
-key 708   WAKE
-key 709   WAKE
-key 143   WAKE
+key 709   WAKEUP
+key 143   WAKEUP
 key 116   POWER             WAKE

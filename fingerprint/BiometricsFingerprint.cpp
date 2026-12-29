@@ -20,13 +20,38 @@
 #include <android-base/logging.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#include <unistd.h>
 
+#include <chrono>
 #include <thread>
 
 #include <display/drm/sde_drm.h>
 
 #define NOTIFY_FINGER_UP IMotFodEventType::FINGER_UP
 #define NOTIFY_FINGER_DOWN IMotFodEventType::FINGER_DOWN
+
+namespace {
+constexpr auto kPollInterval = std::chrono::milliseconds(2);
+constexpr auto kSettleAfterOn = std::chrono::milliseconds(10);
+constexpr auto kMaxPanelWait = std::chrono::milliseconds(600);
+constexpr const char* kBlPowerPath = "/sys/class/backlight/panel0-backlight/bl_power";
+constexpr const char* kDpmsPath = "/sys/class/drm/card0-DSI-1/dpms";
+
+int readSysfsBuf(int& cachedFd, const char* path, char* buf, size_t cap) {
+    if (cachedFd < 0) {
+        cachedFd = open(path, O_RDONLY | O_CLOEXEC);
+        if (cachedFd < 0) {
+            return -1;
+        }
+    }
+    ssize_t n = pread(cachedFd, buf, cap - 1, 0);
+    if (n <= 0) {
+        return -1;
+    }
+    buf[n] = '\0';
+    return static_cast<int>(n);
+}
+}  // namespace
 
 enum HBM_STATE { OFF = 0, ON = 2 };
 
@@ -60,24 +85,136 @@ namespace fingerprint {
 namespace V2_3 {
 namespace implementation {
 
+bool BiometricsFingerprint::isPanelLit() {
+    char buf[16];
+    if (readSysfsBuf(mFdBlPower, kBlPowerPath, buf, sizeof(buf)) <= 0) {
+        return true;  // Fail-open
+    }
+    if (buf[0] != '0') {
+        return false;
+    }
+    if (readSysfsBuf(mFdDpms, kDpmsPath, buf, sizeof(buf)) <= 0) {
+        return true;  // Fail-open
+    }
+    return buf[0] == 'O' && buf[1] == 'n';
+}
+
+void BiometricsFingerprint::fodSyncWorkerLoop() {
+    while (true) {
+        uint64_t mySeq = 0;
+        {
+            std::unique_lock<std::mutex> syncLock(mFodSyncMutex);
+            mFodSyncCv.wait(syncLock, [this]() { return mFodWorkerStop.load() || mFodPending; });
+            if (mFodWorkerStop.load()) {
+                return;
+            }
+            mySeq = mFodSeq.load();
+        }
+
+        const auto tStart = std::chrono::steady_clock::now();
+        bool lit = false;
+        bool timedOut = false;
+        bool canceled = false;
+
+        while (true) {
+            if (mFodWorkerStop.load() || mFodSeq.load() != mySeq) {
+                canceled = true;
+                break;
+            }
+            if (isPanelLit()) {
+                lit = true;
+                break;
+            }
+            if (std::chrono::steady_clock::now() - tStart >= kMaxPanelWait) {
+                timedOut = true;
+                break;
+            }
+            std::this_thread::sleep_for(kPollInterval);
+        }
+
+        if (canceled) {
+            continue;
+        }
+
+        if (lit) {
+            std::this_thread::sleep_for(kSettleAfterOn);
+            if (mFodWorkerStop.load() || mFodSeq.load() != mySeq) {
+                continue;
+            }
+        }
+
+        // Lock order invariant: always mSetHbmFodMutex BEFORE mFodSyncMutex.
+        std::lock_guard<std::mutex> lock(mSetHbmFodMutex);
+        bool valid = false;
+        {
+            std::lock_guard<std::mutex> syncLock(mFodSyncMutex);
+            valid = mFodPending && (mFodSeq.load() == mySeq) && hbmFodEnabled;
+            if (valid) {
+                mFodPending = false;
+                mFodDownSent = true;
+            }
+        }
+
+        if (valid) {
+            const auto waitedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                      std::chrono::steady_clock::now() - tStart)
+                                      .count();
+            if (timedOut) {
+                LOG(WARNING) << "FodSync: panel wait timeout (" << waitedMs << "ms, seq=" << mySeq
+                             << "); firing NOTIFY_FINGER_DOWN";
+            } else {
+                LOG(INFO) << "FodSync: panel lit+settled in " << waitedMs << "ms (seq=" << mySeq
+                          << "); firing NOTIFY_FINGER_DOWN";
+            }
+            setHbmState(ON);
+            if (mMotoFingerprint == nullptr) {
+                mMotoFingerprint = IMotoFingerPrint::getService();
+            }
+            if (mMotoFingerprint != nullptr) {
+                LOG(INFO) << "Sending NOTIFY_FINGER_DOWN to mMotoFingerprint";
+                mMotoFingerprint->sendFodEvent(
+                    NOTIFY_FINGER_DOWN, {},
+                    [](IMotFodEventResult, const hidl_vec<signed char> &) {});
+            } else {
+                LOG(WARNING) << "mMotoFingerprint service is null when sending NOTIFY_FINGER_DOWN";
+            }
+        }
+    }
+}
+
 void BiometricsFingerprint::disableHighBrightFod() {
     std::lock_guard<std::mutex> lock(mSetHbmFodMutex);
 
     if (!hbmFodEnabled)
         return;
 
-    if (mMotoFingerprint == nullptr) {
-        mMotoFingerprint = IMotoFingerPrint::getService();
+    bool wasSent = false;
+    uint64_t seq = 0;
+    {
+        std::lock_guard<std::mutex> syncLock(mFodSyncMutex);
+        seq = ++mFodSeq;
+        mFodPending = false;
+        wasSent = mFodDownSent;
+        mFodDownSent = false;
     }
 
-    if (mMotoFingerprint != nullptr) {
-        LOG(INFO) << "Sending NOTIFY_FINGER_UP to mMotoFingerprint";
-        mMotoFingerprint->sendFodEvent(NOTIFY_FINGER_UP, {},
-                                       [](IMotFodEventResult, const hidl_vec<signed char> &) {});
+    if (wasSent) {
+        if (mMotoFingerprint == nullptr) {
+            mMotoFingerprint = IMotoFingerPrint::getService();
+        }
+
+        if (mMotoFingerprint != nullptr) {
+            LOG(INFO) << "Sending NOTIFY_FINGER_UP to mMotoFingerprint";
+            mMotoFingerprint->sendFodEvent(
+                NOTIFY_FINGER_UP, {}, [](IMotFodEventResult, const hidl_vec<signed char> &) {});
+        } else {
+            LOG(WARNING) << "mMotoFingerprint service is null when sending NOTIFY_FINGER_UP";
+        }
+        setHbmState(OFF);
     } else {
-        LOG(WARNING) << "mMotoFingerprint service is null when sending NOTIFY_FINGER_UP";
+        LOG(INFO) << "FodSync: canceled deferred NOTIFY_FINGER_DOWN on finger-up (seq=" << seq
+                  << ")";
     }
-    setHbmState(OFF);
 
     hbmFodEnabled = false;
 }
@@ -87,6 +224,35 @@ void BiometricsFingerprint::enableHighBrightFod() {
 
     if (hbmFodEnabled)
         return;
+
+    bool runSync = true;
+    uint64_t seq = 0;
+    {
+        std::lock_guard<std::mutex> syncLock(mFodSyncMutex);
+        seq = ++mFodSeq;
+        if (isPanelLit()) {
+            mFodPending = false;
+            mFodDownSent = true;
+            runSync = true;
+        } else {
+            if (!mFodWorkerStarted) {
+                mFodWorkerStarted = true;
+                mFodWorkerThread = std::thread(&BiometricsFingerprint::fodSyncWorkerLoop, this);
+            }
+            mFodPending = true;
+            mFodDownSent = false;
+            runSync = false;
+            mFodSyncCv.notify_one();
+        }
+    }
+
+    hbmFodEnabled = true;
+
+    if (!runSync) {
+        LOG(INFO) << "FodSync: panel off at onFingerDown; deferred NOTIFY_FINGER_DOWN (seq="
+                  << seq << ")";
+        return;
+    }
 
     setHbmState(ON);
     if (mMotoFingerprint == nullptr) {
@@ -100,8 +266,6 @@ void BiometricsFingerprint::enableHighBrightFod() {
     } else {
         LOG(WARNING) << "mMotoFingerprint service is null when sending NOTIFY_FINGER_DOWN";
     }
-
-    hbmFodEnabled = true;
 }
 
 FingerprintClientCallbackProxy::FingerprintClientCallbackProxy(
@@ -176,6 +340,25 @@ BiometricsFingerprint::BiometricsFingerprint() {
     mMotoFingerprint = IMotoFingerPrint::getService();
 
     hbmFodEnabled = false;
+}
+
+BiometricsFingerprint::~BiometricsFingerprint() {
+    {
+        std::lock_guard<std::mutex> syncLock(mFodSyncMutex);
+        mFodWorkerStop.store(true);
+    }
+    mFodSyncCv.notify_all();
+    if (mFodWorkerThread.joinable()) {
+        mFodWorkerThread.join();
+    }
+    if (mFdBlPower >= 0) {
+        close(mFdBlPower);
+        mFdBlPower = -1;
+    }
+    if (mFdDpms >= 0) {
+        close(mFdDpms);
+        mFdDpms = -1;
+    }
 }
 
 Return<uint64_t> BiometricsFingerprint::setNotify(

@@ -20,7 +20,10 @@
 #include <com/motorola/hardware/biometric/fingerprint/1.0/IMotoFingerPrint.h>
 #include <hidl/MQDescriptor.h>
 #include <hidl/Status.h>
+#include <atomic>
+#include <condition_variable>
 #include <mutex>
+#include <thread>
 
 namespace android {
 namespace hardware {
@@ -71,6 +74,7 @@ struct FingerprintClientCallbackProxy : public IBiometricsFingerprintClientCallb
 
 struct BiometricsFingerprint : public IBiometricsFingerprint {
     BiometricsFingerprint();
+    ~BiometricsFingerprint();
     // Methods from ::V2_1::IBiometricsFingerprint follow.
     Return<uint64_t> setNotify(
         const sp<IBiometricsFingerprintClientCallback> &clientCallback) override;
@@ -94,8 +98,22 @@ struct BiometricsFingerprint : public IBiometricsFingerprint {
     void enableHighBrightFod();
 
   private:
+    bool isPanelLit();
+    void fodSyncWorkerLoop();
+
     bool hbmFodEnabled;
     std::mutex mSetHbmFodMutex;
+
+    std::mutex mFodSyncMutex;
+    std::condition_variable mFodSyncCv;
+    std::atomic<uint64_t> mFodSeq{0};
+    std::atomic<bool> mFodWorkerStop{false};
+    bool mFodPending{false};
+    bool mFodDownSent{false};
+    bool mFodWorkerStarted{false};
+    std::thread mFodWorkerThread;
+    int mFdBlPower{-1};
+    int mFdDpms{-1};
 
     sp<IBiometricsFingerprint_2_1> biometrics_2_1_service;
     sp<IMotoFingerPrint> mMotoFingerprint;
