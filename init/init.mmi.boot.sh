@@ -167,3 +167,29 @@ fi
 notice "RKP CSR file on device is: $rkp_csr_state"
 unset $rkp_complete_file
 unset $rkp_csr_state
+
+# Populate QCA6750 wlan_mac.bin from Motorola utags if missing
+wlan_mac_dir="/mnt/vendor/persist/qca6750"
+wlan_mac_file="$wlan_mac_dir/wlan_mac.bin"
+if [ ! -s "$wlan_mac_file" ] && [ -r /proc/config/wifi_mac/ascii ]; then
+	wifi_mac_raw=$(cat /proc/config/wifi_mac/ascii 2>/dev/null | tr -d ':\r\n ')
+	if [ -n "$wifi_mac_raw" ]; then
+		mac0=${wifi_mac_raw%%,*}
+		mac1=""
+		case "$wifi_mac_raw" in
+			*,*) mac1=${wifi_mac_raw#*,}; mac1=${mac1%%,*} ;;
+		esac
+		if [ ${#mac0} -eq 12 ]; then
+			mkdir -p "$wlan_mac_dir"
+			{
+				echo "Intf0MacAddress=$mac0"
+				[ ${#mac1} -eq 12 ] && echo "Intf1MacAddress=$mac1"
+				echo "END"
+			} > "$wlan_mac_file"
+			chmod 0644 "$wlan_mac_file"
+			chown root:system "$wlan_mac_dir" "$wlan_mac_file" 2>/dev/null
+			notice "Generated $wlan_mac_file from utags"
+		fi
+	fi
+fi
+unset wlan_mac_dir wlan_mac_file wifi_mac_raw mac0 mac1
